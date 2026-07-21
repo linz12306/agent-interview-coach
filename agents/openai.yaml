@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Interview Coach"
+  short_description: "Run role-aware software mock interviews."
+  default_prompt: "Use this skill to detect my interview context, select a software engineering role, interview me on fundamentals and resume projects, and archive a Markdown report."
