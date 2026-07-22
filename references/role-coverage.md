@@ -32,13 +32,6 @@ Use this reference only after the target role is known. Select topics supported 
 - Emphasize API contracts, authentication, data consistency, deployment, monitoring, and product tradeoffs.
 - Project mappings: optimistic UI -> conflict handling; auth -> session/token security; BFF -> contract and ownership; deployment -> rollback and observability.
 
-## Algorithm Engineer
-
-- Foundations: data structures, complexity, probability, optimization, numerical stability.
-- Machine learning: data, objectives, features, training, validation, leakage, drift.
-- Serving: latency, throughput, batching, quantization, monitoring, rollback.
-- Project mappings: ranking -> offline/online metrics; fine-tuning -> data quality and overfitting; inference optimization -> latency/accuracy tradeoff; recommendation -> bias and feedback loops.
-
 ## Mapping Rules
 
 For each selected project technology:
