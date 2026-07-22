@@ -1,4 +1,4 @@
 interface:
   display_name: "Agent Interview Coach"
-  short_description: "Run role-aware software mock interviews."
-  default_prompt: "Use this skill to detect my interview context, select a software engineering role, interview me on fundamentals and resume projects, and archive a Markdown report."
+  short_description: "Run formal interviews or coached practice sessions."
+  default_prompt: "Use $agent-interview-coach to run a role-aware software interview, preserve my independent score, and coach retries when I choose practice mode."
