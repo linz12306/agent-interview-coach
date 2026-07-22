@@ -10,7 +10,26 @@
 
 项目支持前端、后端、全栈和 AI Agent 等软件工程岗位，可结合简历、项目经历和 JD 进行针对性提问，也可以在没有简历或 JD 的情况下进行通用岗位训练。
 
-> 这个项目是一个 Agent Skill，而不是独立的网站或面试平台。它主要由 `SKILL.md`、评分规则、报告模板和行为评测组成，需要在支持 Skill 的 AI Agent 环境中使用。
+> 这个项目是一个遵循 [Agent Skills 开放标准](https://agentskills.io/specification) 的 Skill，而不是独立的网站或面试平台。根目录 `SKILL.md` 是跨平台真源；不同 Agent 可以从各自的 Skill 目录发现并使用它。
+
+## 兼容的 Agent
+
+当前仓库保持标准 `SKILL.md + references/ + evals/` 结构，并针对以下主流 Agent 给出安装和调用方式：
+
+| Agent | 兼容状态 | 推荐用户级目录 | 调用方式 |
+|---|---|---|---|
+| OpenAI Codex | 原生支持 | `~/.agents/skills/agent-interview-coach` | `$agent-interview-coach` 或自然语言触发 |
+| Claude Code | 原生支持 | `~/.claude/skills/agent-interview-coach` | `/agent-interview-coach` 或自然语言触发 |
+| Gemini CLI | 原生支持 | `~/.agents/skills/agent-interview-coach` | 自然语言触发，使用 `/skills list` 检查 |
+| Cursor | 原生支持 | `~/.agents/skills/agent-interview-coach` | `/agent-interview-coach` 或自然语言触发 |
+| OpenCode | 原生支持 | `~/.agents/skills/agent-interview-coach` | 自然语言触发，由 `skill` 工具加载 |
+| GitHub Copilot CLI | 原生支持 | `~/.agents/skills/agent-interview-coach` | `/agent-interview-coach` 或自然语言触发 |
+
+这些平台都支持 Agent Skills 的核心结构。`agents/openai.yaml` 只是 Codex/ChatGPT 的可选 UI 元数据，其他 Agent 忽略它也不会影响核心功能。
+
+兼容性依据（截至 2026-07-23）：[Agent Skills 规范](https://agentskills.io/specification)、[Codex Skills](https://developers.openai.com/codex/skills)、[Claude Code Skills](https://code.claude.com/docs/en/skills)、[Gemini CLI Skills](https://geminicli.com/docs/cli/skills/)、[Cursor Skills](https://cursor.com/docs/context/skills)、[OpenCode Skills](https://opencode.ai/docs/skills/)、[GitHub Copilot CLI Skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)。
+
+其他遵循 Agent Skills 开放标准的客户端通常也可以读取本仓库，但如果未列在上表中，请以该客户端的实际发现目录和权限机制为准。
 
 ## 为什么做这个项目
 
@@ -236,39 +255,103 @@ Skill 会判断这是新面试、复盘还是重新面试，并确认使用正�
 
 ## 安装
 
-### 方式一：克隆到 Codex Skills 目录
+### 推荐：一份安装，多端共用
+
+Codex、Gemini CLI、Cursor、OpenCode 和 GitHub Copilot CLI 都会读取通用的 `~/.agents/skills/` 目录。推荐先把仓库安装到这里，作为本机唯一真源。
 
 macOS / Linux：
 
 ```bash
-git clone https://github.com/linz12306/agent-interview-coach.git ~/.codex/skills/agent-interview-coach
+mkdir -p ~/.agents/skills
+git clone https://github.com/linz12306/agent-interview-coach.git ~/.agents/skills/agent-interview-coach
 ```
 
 Windows PowerShell：
 
 ```powershell
-git clone https://github.com/linz12306/agent-interview-coach.git "$env:USERPROFILE\.codex\skills\agent-interview-coach"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.agents\skills" | Out-Null
+git clone https://github.com/linz12306/agent-interview-coach.git "$env:USERPROFILE\.agents\skills\agent-interview-coach"
 ```
 
-如果设置了 `CODEX_HOME`，请改为克隆到：
+安装完成后，重新加载 Skill 列表或重新打开 Agent 会话。
+
+### Claude Code 适配
+
+Claude Code 使用 `~/.claude/skills/`。为了避免复制和维护两份文件，建议让 Claude Code 的目录链接到上面的通用真源。
+
+macOS / Linux：
+
+```bash
+mkdir -p ~/.claude/skills
+ln -s ~/.agents/skills/agent-interview-coach ~/.claude/skills/agent-interview-coach
+```
+
+Windows PowerShell：
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
+New-Item -ItemType Junction `
+  -Path "$env:USERPROFILE\.claude\skills\agent-interview-coach" `
+  -Target "$env:USERPROFILE\.agents\skills\agent-interview-coach"
+```
+
+Claude Code 会跟随该链接读取同一个 `SKILL.md`，以后只需要更新 `.agents/skills` 中的仓库。
+
+### Gemini CLI 一键安装
+
+Gemini CLI 也支持直接从 Git 仓库安装：
+
+```bash
+gemini skills install https://github.com/linz12306/agent-interview-coach.git
+```
+
+安装后运行：
 
 ```text
-<CODEX_HOME>/skills/agent-interview-coach
+/skills list
 ```
 
-安装后重新打开 Codex 会话，使 Skill 被重新发现。
+确认列表中出现 `agent-interview-coach`。如果已经使用通用 `.agents/skills` 方式安装，则不需要重复执行此命令。
 
-### 方式二：手动下载
+### Cursor 从 GitHub 导入
+
+除了通用目录安装，Cursor 还可以在侧边栏进入 `Customize -> Rules -> Add Rule -> Remote Rule (Github)`，然后填写本仓库 URL。
+
+### OpenCode 专属目录
+
+OpenCode 会直接读取通用 `.agents/skills`。如果希望与其他 Agent 完全隔离，也可以安装到：
+
+```text
+~/.config/opencode/skills/agent-interview-coach
+```
+
+### 项目级安装
+
+如果只希望某个项目使用该 Skill，可以将仓库放到项目内：
+
+```text
+<project>/.agents/skills/agent-interview-coach/
+```
+
+这一路径可被 Codex、Gemini CLI、Cursor、OpenCode 和 GitHub Copilot CLI 发现。Copilot 还支持项目级 `.github/skills/`，但使用 `.agents/skills/` 更方便与其他 Agent 共用。Claude Code 项目级目录为：
+
+```text
+<project>/.claude/skills/agent-interview-coach/
+```
+
+仍然建议使用目录链接，让两个入口指向同一份真源。
+
+### 手动下载
 
 1. 下载本仓库 ZIP；
 2. 解压并将目录命名为 `agent-interview-coach`；
-3. 放入 Codex 的 `skills` 目录；
-4. 确保目录根部直接包含 `SKILL.md`，而不是多嵌套一层同名目录。
+3. 放入上表对应的用户级或项目级 Skill 目录；
+4. 确保目录根部直接包含 `SKILL.md`，不要多嵌套一层同名目录。
 
 正确结构示例：
 
 ```text
-~/.codex/skills/
+~/.agents/skills/
 └── agent-interview-coach/
     ├── SKILL.md
     ├── agents/
@@ -278,16 +361,26 @@ git clone https://github.com/linz12306/agent-interview-coach.git "$env:USERPROFI
 
 ## 快速开始
 
-可以显式调用 Skill：
+所有平台都可以直接用自然语言触发：
 
 ```text
-$agent-interview-coach 帮我进行一场后端工程师正式模拟面试，共 5 题。
+使用 agent-interview-coach，帮我进行一场后端工程师正式模拟面试，共 5 题。
+```
+
+不同平台的显式入口有所区别：
+
+```text
+Codex:      $agent-interview-coach 帮我进行一场后端工程师正式模拟面试，共 5 题。
+Claude Code: /agent-interview-coach 帮我进行一场后端工程师正式模拟面试，共 5 题。
+Cursor:      /agent-interview-coach 帮我进行一场后端工程师正式模拟面试，共 5 题。
+Copilot CLI: /agent-interview-coach 帮我进行一场后端工程师正式模拟面试，共 5 题。
+Gemini CLI / OpenCode: 直接描述任务，由 Agent 根据 description 激活 Skill。
 ```
 
 也可以提供完整材料：
 
 ```text
-$agent-interview-coach
+使用 agent-interview-coach。
 请根据我上传的简历和 JD，进行一场 AI Agent 工程师边答边练。
 重点考察工具调用、失败恢复和评测体系，共 6 题。
 ```
@@ -295,21 +388,21 @@ $agent-interview-coach
 没有简历时也可以使用：
 
 ```text
-$agent-interview-coach
+使用 agent-interview-coach。
 我没有准备简历和 JD，想练习后端工程师面试，材料跳过，边答边练。
 ```
 
 根据旧报告复盘：
 
 ```text
-$agent-interview-coach
+使用 agent-interview-coach。
 请读取我上一次的面试报告，先复盘前三个 open 薄弱点。
 ```
 
 换题复测：
 
 ```text
-$agent-interview-coach
+使用 agent-interview-coach。
 根据上一轮报告重新面试，不要重复原题，正式模拟 5 题。
 ```
 
@@ -391,7 +484,7 @@ agent-interview-coach/
 各文件职责：
 
 - `SKILL.md`：入口状态机、面试协议和核心行为约束；
-- `agents/openai.yaml`：Skill 在 Codex 中的显示名称、简介和默认提示；
+- `agents/openai.yaml`：Codex/ChatGPT 使用的可选显示元数据；其他 Agent 可以安全忽略；
 - `references/role-coverage.md`：岗位知识范围和项目技术映射；
 - `references/scoring-rubrics.md`：固定六维评分及四类题型锚点；
 - `references/report-template.md`：报告字段、归档规则和旧版兼容规则；
@@ -423,7 +516,19 @@ Windows PowerShell：
 Get-Content -Raw .\evals\evals.json | ConvertFrom-Json | Out-Null
 ```
 
-如果本地安装了 Codex 的 `skill-creator`，还可以运行其 `quick_validate.py` 对 Skill 目录结构和 frontmatter 进行验证。
+如果安装了 Agent Skills 官方参考工具，可以验证开放标准结构：
+
+```bash
+skills-ref validate .
+```
+
+Codex 用户也可以使用内置 `skill-creator` 的 `quick_validate.py` 验证目录结构和 frontmatter。不同平台的激活机制略有差异，发布前还应分别确认：
+
+- Codex 能通过 `$agent-interview-coach` 找到 Skill；
+- Claude Code 和 Cursor 能通过 `/agent-interview-coach` 找到 Skill；
+- Gemini CLI 的 `/skills list` 能显示 Skill；
+- OpenCode 的可用技能列表包含 `agent-interview-coach`。
+- GitHub Copilot CLI 的 `/skills list` 能显示 Skill；安装后可用 `/skills reload` 刷新。
 
 ## 隐私与数据
 
