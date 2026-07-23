@@ -68,7 +68,8 @@ Use the matching anchors to interpret observable evidence. Do not add new scorin
 ## Assistance and Retry Rules
 
 - Freeze the first `initial + none` score as `independent_score`.
-- Record an attempt that starts after feedback as assisted even if no additional hint is requested.
+- Record an attempt that starts after feedback as `assistance: feedback` when no additional hint, framework, or reference answer is requested.
+- If a later attempt uses a more direct aid, record that aid on the attempt and preserve `feedback` in the question's ordered assistance history.
 - Score a retry against the same rubric and store it as `training_score`.
 - Never increase independent totals or weakness mastery from `training_score`.
 - A reference answer with unknown personal facts must use placeholders and cannot receive an ownership score on behalf of the user.

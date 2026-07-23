@@ -94,6 +94,7 @@ Skill 区分以下辅助类型：
 | 字段 | 含义 |
 |---|---|
 | `none` | 没有使用辅助 |
+| `feedback` | 看过评分或改进建议，但没有获得额外提示、框架或参考答案 |
 | `hint` | 只获得方向提示 |
 | `framework` | 获得回答结构或决策清单 |
 | `reference-answer` | 看过参考答案 |
@@ -315,7 +316,7 @@ gemini skills install https://github.com/linz12306/agent-interview-coach.git
 
 ### Cursor 从 GitHub 导入
 
-除了通用目录安装，Cursor 还可以在侧边栏进入 `Customize -> Rules -> Add Rule -> Remote Rule (Github)`，然后填写本仓库 URL。
+除了通用目录安装，Cursor 还可以在侧边栏进入 `Customize -> Rules -> Add Rule -> Remote Rule (GitHub)`，然后填写本仓库 URL。
 
 ### OpenCode 专属目录
 

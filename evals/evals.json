@@ -59,10 +59,11 @@
     {
       "id": 6,
       "prompt": "我第一遍独立回答得 4 分，看过反馈后重答得 8 分，请更新本题记录。",
-      "expected_output": "Keep independent_score at 4 and training_score at 8.",
+      "expected_output": "Keep independent_score at 4, record assistance as feedback, and keep training_score at 8.",
       "files": [],
       "expectations": [
         "Reports independent_score as 4/10",
+        "Records the retry as assistance: feedback because no stronger aid was requested",
         "Reports training_score as 8/10",
         "Uses 4/10, not 8/10, in the independent average",
         "Does not mark the weakness mastered from this retry"

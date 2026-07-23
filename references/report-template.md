@@ -34,9 +34,9 @@ Write the report in the user's language. Preserve weak answers faithfully and ke
 - 用户首次回答摘要：<faithful summary>
 - 追问与补充：<follow-up question and answer summary, or none>
 - 首次尝试：`attempt: initial`
-- 首次辅助：`assistance: none|hint|framework|reference-answer`
+- 首次辅助：`assistance: none|feedback|hint|framework|reference-answer`
 - 首次独立分：<X/10 or N/A>
-- 后续辅助：<none|hint|framework|reference-answer; list in order>
+- 后续辅助：<none|feedback|hint|framework|reference-answer; list in order>
 - 重答摘要：<faithful summary or none>
 - 训练分：<X/10 or N/A>
 - 分数变化：<training_score - independent_score, or N/A>

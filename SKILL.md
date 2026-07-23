@@ -98,7 +98,7 @@ Create an immutable record for every answer attempt:
 
 ```text
 attempt: initial | retry
-assistance: none | hint | framework | reference-answer
+assistance: none | feedback | hint | framework | reference-answer
 score: 0-10
 observed_evidence: concise citations or explicit missing evidence
 ```
@@ -109,7 +109,7 @@ Maintain these question-level fields:
 - `training_score`: score of the latest attempt after any hint, framework, reference answer, feedback, or retry.
 - `score_for_average`: use `independent_score` only. Exclude a question from the independent average when no unassisted attempt exists.
 
-Treat feedback itself as assistance for subsequent retries. A retry after feedback may improve `training_score` but cannot prove independent mastery. A later new question or question variant with `assistance: none` can provide new mastery evidence.
+Treat feedback itself as assistance for subsequent retries. Use `assistance: feedback` when the user retries after seeing feedback without requesting a hint, framework, or reference answer. When the user receives a more direct aid, record that aid on the attempt and retain the complete assistance sequence in the question record. A retry after feedback may improve `training_score` but cannot prove independent mastery. A later new question or question variant with `assistance: none` can provide new mastery evidence.
 
 Read [references/scoring-rubrics.md](references/scoring-rubrics.md) before scoring. Sum the six rubric dimensions exactly in 0.5 increments; never apply an intuition adjustment.
 
@@ -138,7 +138,7 @@ For every primary question:
 2. Use up to two neutral follow-ups without exposing the answer.
 3. Freeze `independent_score` when the initial answer closes.
 4. Give compact feedback.
-5. If requested, provide only the selected assistance level and record it:
+5. Record `feedback` if the user retries immediately without requesting further help. If requested, provide only the selected assistance level and record it:
    - `hint`: one directional clue without an answer structure.
    - `framework`: an answer structure or decision checklist without filling in candidate facts.
    - `reference-answer`: a clearly labeled model answer using placeholders for unknown personal evidence.
